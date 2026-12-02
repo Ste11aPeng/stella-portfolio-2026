@@ -72,8 +72,8 @@ ${projectList}
     h1: "About Stella Peng — a collection of curiosities",
     markdown: `# About Stella Peng
 
-I'm Stella, a product designer in Seattle. Most recently at TikTok; before that, startups
-going 0 to 1. Want to build something, or just say hi? Reach out :D
+Stella here. Product designer in Seattle, by way of TikTok and a few 0 to 1 startups.
+Building something, or just want to swap playlists? Reach out :D
 
 ## Education
 

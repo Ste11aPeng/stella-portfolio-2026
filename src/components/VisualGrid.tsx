@@ -7,11 +7,8 @@ import { Button } from "@/components/ui/button";
 import visual2 from "@/assets/visual-2.png";
 import visual3 from "@/assets/visual-3.png";
 import visual7 from "@/assets/visual-7.png";
-import telltoolWordmark from "@/assets/visual-telltool-wordmark.webp";
-import telltoolStationery from "@/assets/telltool-3.png";
 import pointCloud from "@/assets/visual-point-cloud.webp";
 import forgottenSenseGlove from "@/assets/fg-6.png";
-import lottieAnimation from "@/assets/visual-lottie.json";
 
 // A masonry of pieces, each captioned with its category and year,
 // after jaden.kim/play. Print-like pieces sit inside a grey panel.
@@ -54,49 +51,12 @@ const PIECES: Piece[] = [
     media: { kind: "video", src: "/videos/flower-subscription.mp4", poster: "/videos/posters/flower-subscription.jpg", eager: true },
   },
   {
-    title: "Voice Iterations",
-    when: "Fall 2026",
-    category: "VUI Prototype",
-    aspect: 4 / 3,
-    media: { kind: "video", src: "/videos/voice-iterations.mp4", poster: "/videos/posters/voice-iterations.jpg", eager: true },
-  },
-  {
-    title: "Accelerated Insights",
-    when: "Fall 2026",
-    category: "Concept Product",
-    aspect: 4 / 5,
-    media: { kind: "video", src: "/videos/accelerated-insights.mp4", poster: "/videos/posters/accelerated-insights.jpg", eager: true },
-  },
-  {
     title: "Laws of UX Accordion",
     when: "Spring 2026",
     category: "Interaction",
     aspect: 1,
     media: { kind: "video", src: "/videos/accordion.mp4", poster: "/videos/posters/accordion.jpg", eager: true },
     demo: "https://ste11apeng.github.io/accordion-expand-ui/",
-  },
-  {
-    title: "TikTok Text Mode",
-    when: "Summer 2026",
-    category: "Text Mode",
-    aspect: 4 / 5,
-    media: { kind: "video", src: "/videos/textmode_opt.mp4", poster: "/videos/posters/textmode_opt.jpg", eager: true },
-    demo: "https://ste11apeng.github.io/redesigning-tiktok-text-mode/",
-  },
-  {
-    title: "Product Designer",
-    when: "Fall 2025",
-    category: "Motion",
-    aspect: 4 / 3,
-    media: { kind: "lottie", data: lottieAnimation, speed: 0.6 },
-  },
-  {
-    title: "Knob",
-    when: "Spring 2026",
-    category: "Interaction",
-    aspect: 1,
-    media: { kind: "video", src: "/videos/visual-video-2.mp4", poster: "/videos/posters/visual-video-2.jpg", eager: true },
-    demo: "https://ste11apeng.github.io/knob-ui-component/",
   },
   {
     title: "Coral",
@@ -114,18 +74,10 @@ const PIECES: Piece[] = [
     media: { kind: "image", src: forgottenSenseGlove, alt: "Forgotten Sense: a scent-detection glove with an NFC reader, Arduino, Flora, LED and vibration motor" },
   },
   {
-    title: "Humane Society App",
-    when: "Fall 2023",
-    category: "Shelter App Concept",
-    aspect: 1920 / 1091,
-    media: { kind: "image", src: visual7, alt: "Humane Society shelter app design" },
-  },
-  {
-    title: "Tell Tool Wordmark",
-    when: "Spring 2025",
-    category: "Logo Design",
-    aspect: 809 / 558,
-    media: { kind: "image", src: telltoolWordmark, alt: "Tell Tool wordmark variations" },
+    title: "Huddle",
+    category: "Brand Posters",
+    aspect: 1350 / 1080,
+    media: { kind: "video", src: "/videos/huddle-slider.mp4", poster: "/videos/posters/huddle-slider.jpg" },
   },
   {
     title: "Character Studies",
@@ -136,13 +88,6 @@ const PIECES: Piece[] = [
     framed: true,
   },
   {
-    title: "Stella at Sea",
-    when: "Summer 2026",
-    category: "AI Video",
-    aspect: 1,
-    media: { kind: "video", src: "/videos/seedance_opt.mp4", poster: "/videos/posters/seedance_opt.jpg" },
-  },
-  {
     title: "Point Cloud Installation",
     when: "Spring 2025",
     category: "TouchDesigner Installation",
@@ -150,11 +95,25 @@ const PIECES: Piece[] = [
     media: { kind: "image", src: pointCloud, alt: "TouchDesigner point-cloud network and its projection in a darkened room, with visitors watching" },
   },
   {
-    title: "Tell Tool Stationery",
-    when: "Spring 2025",
-    category: "Brand Identity",
-    aspect: 809 / 558,
-    media: { kind: "image", src: telltoolStationery, alt: "Tell Tool stationery: letterhead, brochure and business cards" },
+    title: "Voice Iterations",
+    when: "Fall 2026",
+    category: "VUI Prototype",
+    aspect: 4 / 3,
+    media: { kind: "video", src: "/videos/voice-iterations.mp4", poster: "/videos/posters/voice-iterations.jpg", eager: true },
+  },
+  {
+    title: "Accelerated Insights",
+    when: "Fall 2026",
+    category: "Concept Product",
+    aspect: 4 / 5,
+    media: { kind: "video", src: "/videos/accelerated-insights.mp4", poster: "/videos/posters/accelerated-insights.jpg", eager: true },
+  },
+  {
+    title: "Humane Society App",
+    when: "Fall 2023",
+    category: "Shelter App Concept",
+    aspect: 1920 / 1091,
+    media: { kind: "image", src: visual7, alt: "Humane Society shelter app design" },
   },
 ];
 

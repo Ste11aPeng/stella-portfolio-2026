@@ -1,9 +1,8 @@
 import { useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Copy } from "lucide-react";
 import BackBar from "@/components/BackBar";
 import Seo from "@/components/Seo";
-import { Arrow, Label, OUT_LINKS, Title, fade, item, useCopyEmail, type Token } from "@/components/SideNav";
+import { ContactLinks, Title, fade, type Token } from "@/components/SideNav";
 
 // In the intro's voice: hovering leaves "lost" sharp and lets the rest
 // blur away from it, letter by letter, as the intro does.
@@ -21,7 +20,6 @@ const touch = typeof window !== "undefined" && window.matchMedia?.("(hover: none
 
 const NotFound = () => {
   const location = useLocation();
-  const [copied, copyEmail] = useCopyEmail();
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -40,24 +38,8 @@ const NotFound = () => {
             it may have moved, or never existed.
           </motion.p>
 
-          <motion.nav aria-label="Elsewhere" className="mt-10" {...fade(0.55)}>
-            <Label>find me</Label>
-            <div className="group/list flex flex-wrap gap-x-3">
-              {OUT_LINKS.map(([label, href]) => (
-                <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={`${item} group/out text-muted-foreground hover:text-foreground`}>
-                  {label}
-                  <Arrow group="group-hover/out:opacity-100 group-hover/out:translate-x-0" />
-                </a>
-              ))}
-              <button type="button" onClick={copyEmail} className={`${item} group/email text-muted-foreground hover:text-foreground`}>
-                {copied ? "copied!" : "email"}
-                <Copy
-                  size={11}
-                  aria-hidden="true"
-                  className="ml-1 opacity-0 -translate-x-0.5 transition-all duration-300 ease-out group-hover/email:opacity-100 group-hover/email:translate-x-0"
-                />
-              </button>
-            </div>
+          <motion.nav aria-label="Contact" className="mt-10" {...fade(0.55)}>
+            <ContactLinks />
           </motion.nav>
         </div>
       </main>

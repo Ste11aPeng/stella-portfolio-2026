@@ -58,33 +58,35 @@ const HighlightsChallenge = () => (
     {/* the constraint: a handwritten note in the polaroids' hand, tucked under the
         second card, with a little arrow drawn up at the pair */}
     <Reveal delay={0.35} className="mt-3 md:-mt-1 flex items-start justify-start md:justify-end md:pr-[6%]">
+      {/* each stroke stays hidden until it starts drawing (a round cap at zero
+          length would otherwise show as a dot) */}
       <svg width="46" height="34" viewBox="0 0 46 34" fill="none" stroke="#2b2b2b" strokeWidth="1.6" strokeLinecap="round" className="shrink-0 mt-1 mr-1 hidden md:block" aria-hidden="true">
-        {/* once the note is written, the shaft draws from it up toward the cards… */}
+        {/* first the shaft draws up toward the cards… */}
         <motion.path
           d="M42 30 C 30 28, 16 20, 8 6"
-          initial={{ pathLength: 0 }}
-          whileInView={{ pathLength: 1 }}
+          initial={{ pathLength: 0, opacity: 0 }}
+          whileInView={{ pathLength: 1, opacity: 1 }}
           viewport={{ once: true, margin: "-40px" }}
-          transition={{ duration: 0.5, ease: "easeInOut", delay: 2.0 }}
+          transition={{ duration: 0.5, ease: "easeInOut", delay: 0.4, opacity: { duration: 0.01, delay: 0.4 } }}
         />
         {/* …then the head, once the line has arrived */}
         <motion.path
           d="M7.5 15 L 8 6 L 16.5 9.5"
-          initial={{ pathLength: 0 }}
-          whileInView={{ pathLength: 1 }}
+          initial={{ pathLength: 0, opacity: 0 }}
+          whileInView={{ pathLength: 1, opacity: 1 }}
           viewport={{ once: true, margin: "-40px" }}
-          transition={{ duration: 0.25, ease: "easeOut", delay: 2.52 }}
+          transition={{ duration: 0.25, ease: "easeOut", delay: 0.92, opacity: { duration: 0.01, delay: 0.92 } }}
         />
       </svg>
-      {/* the note writes itself out left to right, as if by hand; the arrow
-          comes after it */}
+      {/* …and once the arrow is there, the note writes itself out left to
+          right, as if by hand */}
       <motion.p
         className="text-[22px] md:text-[26px] leading-none text-[#2b2b2b] md:mt-6 pb-1"
         style={{ fontFamily: "'Caveat', cursive", fontWeight: 500, rotate: -2 }}
-        initial={{ clipPath: "inset(-20% 100% -20% 0)" }}
-        whileInView={{ clipPath: "inset(-20% 0% -20% 0)" }}
+        initial={{ clipPath: "inset(-40% 100% -40% -10%)" }}
+        whileInView={{ clipPath: "inset(-40% -10% -40% -10%)", transitionEnd: { clipPath: "none" } }}
         viewport={{ once: true, margin: "-40px" }}
-        transition={{ duration: 1.5, ease: [0.45, 0.05, 0.55, 0.95], delay: 0.5 }}
+        transition={{ duration: 1.5, ease: [0.45, 0.05, 0.55, 0.95], delay: 1.25 }}
       >
         <span className="sr-only">Constraint: </span>
         {CONSTRAINT}

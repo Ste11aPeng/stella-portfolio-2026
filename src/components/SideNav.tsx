@@ -6,21 +6,10 @@ import { openResume } from "@/lib/resume-events";
 import { RESUME_PDF } from "@/data/resume";
 
 // The homepage's left column, after jerryddi.com / yiqyan.xyz: who I am, an
-// index of the page, links out, and the time in Seattle. It stays put
+// index of the page, and the ways to get in touch. It stays put
 // while the work scrolls beside it. Desktop only; phones get the header.
 
 export type Section = "work" | "visual" | "about";
-
-const useSeattleTime = () => {
-  const fmt = () =>
-    new Date().toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit", hour12: true });
-  const [time, setTime] = useState(fmt);
-  useEffect(() => {
-    const id = setInterval(() => setTime(fmt()), 10_000);
-    return () => clearInterval(id);
-  }, []);
-  return time;
-};
 
 // Hovering one item fades and softly blurs the others in its group, as the header does.
 // Every row is 28px tall: buttons and links otherwise sit on the line box
@@ -67,7 +56,7 @@ const Step = ({ i, children }: { i: number; children: React.ReactNode }) => (
   </motion.div>
 );
 
-// The intro: hovering it leaves the two roles, "designer" and "builder", sharp
+// The intro: hovering it leaves the two verbs, "designs" and "builds", sharp
 // while everything else blurs and fades with its distance from the nearer of
 // them. That's worked out letter by letter, not word by word, so a lone word
 // like "mostly." still clears towards the role beside it and hazes away from it.
@@ -78,16 +67,16 @@ export type Token = {
   glue?: boolean;
   /** starts the second line */
   newline?: boolean;
+  /** how a screen reader should say it, when the text is a play on the word */
+  spoken?: string;
 };
 const TITLE: Token[] = [
-  { text: "Stella" },
-  { text: "✶" },
-  { text: "is" },
-  { text: "a" },
-  { text: "designer", accent: true },
+  // the star stands in for the last "a" of her name (read out as "Stella")
+  { text: "Stell✶", spoken: "Stella" },
+  { text: "designs", accent: true },
   { text: ",", glue: true },
   { text: "mostly." },
-  { text: "builder", accent: true, newline: true },
+  { text: "builds", accent: true, newline: true },
   { text: ",", glue: true },
   { text: "often." },
 ];
@@ -158,6 +147,7 @@ export const Title = ({ tokens = TITLE, still = false }: { tokens?: Token[]; sti
   return (
     <p
       ref={para}
+      aria-label={tokens.map((t, i) => (i && !t.glue ? " " : "") + (t.spoken ?? t.text)).join("")}
       className="group/title whitespace-nowrap text-[21px] leading-[1.5rem] select-none"
       style={{ color: "var(--title-ink)", fontFamily: "'Baskervville', serif", fontWeight: 500, letterSpacing: "-0.01em" }}
     >
@@ -222,10 +212,124 @@ export const useCopyEmail = () => {
   return [copied, copy] as const;
 };
 
+// the brand marks for the three links out, drawn in currentColor
+const XMark = () => (
+  <svg viewBox="0 0 24 24" className="h-[14px] w-[14px]" fill="currentColor" aria-hidden="true">
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
+const InstagramMark = () => (
+  <svg viewBox="0 0 24 24" className="h-[16px] w-[16px]" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <rect x="3" y="3" width="18" height="18" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none" />
+  </svg>
+);
+const LinkedInMark = () => (
+  <svg viewBox="0 0 24 24" className="h-[15px] w-[15px]" fill="currentColor" aria-hidden="true">
+    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+  </svg>
+);
+const SOCIAL = [
+  { label: "X (Twitter)", href: "https://x.com/abtste11a", Mark: XMark },
+  { label: "Instagram", href: "https://www.instagram.com/abtste11a/", Mark: InstagramMark },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/stellapengrnr/", Mark: LinkedInMark },
+];
+
+// The ways to reach Stella, as soft grey tiles: a wide "email me" (copies the
+// email address) over the three social marks. Used in the sidebar, the phone
+// footer and the 404 page.
+/** `stagger`: when set, each tile resolves from a blur in turn, starting at that delay */
+export const ContactLinks = ({ className = "", stagger }: { className?: string; stagger?: number }) => {
+  const [copied, copyEmail] = useCopyEmail();
+  const enter = (k: number) => (stagger === undefined ? {} : fade(stagger + k * STEP_GAP));
+  // dark grey marks and text, a touch darker on hover
+  // the logo ⇄ arrow swap on the social tiles: a roll, like a flap board.
+  // The logo rides up out of the tile as the arrow rides up into its place
+  // (the tile clips them), both on one smooth in-out ease.
+  const swapTiming = { transition: "transform 320ms cubic-bezier(0.65, 0, 0.35, 1)" };
+  const tile = "rounded-[10px] bg-foreground/[0.05] text-foreground/60 transition-colors duration-200 hover:bg-foreground/[0.09] hover:text-foreground/80";
+  return (
+    <div className={`grid w-[172px] grid-cols-3 gap-1.5 ${className}`}>
+      {/* copies the address; a copy mark slides in after the words on hover. On a
+          click "email me" rolls up and away (like the social tiles) and a little
+          note rolls in: a tick that draws itself and "copied!", while sparkles pop off the corner */}
+      <motion.div {...enter(0)} className="relative col-span-3">
+      <motion.button
+        type="button"
+        onClick={copyEmail}
+        className={`${tile} group/email relative w-full flex h-10 items-center justify-center overflow-hidden text-sm`}
+        aria-label={copied ? "Email address copied" : "Copy Stella's email address"}
+      >
+        <span
+          className="flex items-center will-change-transform"
+          style={{ ...swapTiming, transform: copied ? "translateY(-30px)" : "none" }}
+          aria-hidden={copied}
+        >
+          email me
+          <Copy
+            size={12}
+            aria-hidden="true"
+            className="ml-0 w-0 opacity-0 -translate-x-1 transition-all duration-300 ease-out group-hover/email:ml-1.5 group-hover/email:w-3 group-hover/email:opacity-100 group-hover/email:translate-x-0"
+          />
+        </span>
+        <span
+          className="absolute inset-0 flex items-center justify-center gap-1.5 text-foreground/80 will-change-transform"
+          style={{ ...swapTiming, transform: copied ? "none" : "translateY(30px)" }}
+          aria-hidden="true"
+        >
+          <span className="relative flex">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+              <motion.path
+                d="M4.5 12.5 L 10 18 L 19.5 6.5"
+                initial={false}
+                animate={{ pathLength: copied ? 1 : 0 }}
+                transition={{ duration: copied ? 0.35 : 0, ease: "easeOut", delay: copied ? 0.18 : 0 }}
+              />
+            </svg>
+          </span>
+          copied!
+        </span>
+      </motion.button>
+      {/* sparkles bursting off the button's top-right corner, outside the tile */}
+      {copied && (
+        <span className="pointer-events-none absolute right-1 top-1 text-foreground/60" aria-hidden="true">
+          {[
+            { x: -4, y: -14, d: 0.35, s: 9 },
+            { x: 9, y: -11, d: 0.42, s: 11 },
+            { x: 13, y: 2, d: 0.49, s: 8 },
+          ].map((p, k) => (
+            <span
+              key={k}
+              className="email-spark absolute left-0 top-0 leading-none"
+              style={{ "--sx": `${p.x}px`, "--sy": `${p.y}px`, fontSize: p.s, animationDelay: `${p.d}s` } as React.CSSProperties}
+            >
+              ✶
+            </span>
+          ))}
+        </span>
+      )}
+      </motion.div>
+      {SOCIAL.map(({ label, href, Mark }, k) => (
+        <motion.a {...enter(k + 1)} key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={`${tile} group/social relative flex h-[38px] items-center justify-center overflow-hidden`}>
+          {/* on hover the mark rolls up and away and an "opens elsewhere" arrow rolls up in its place */}
+          <span className="flex will-change-transform group-hover/social:-translate-y-[28px]" style={swapTiming}>
+            <Mark />
+          </span>
+          <ArrowUpRight
+            size={16}
+            aria-hidden="true"
+            className="absolute translate-y-[28px] will-change-transform group-hover/social:translate-y-0"
+            style={swapTiming}
+          />
+        </motion.a>
+      ))}
+    </div>
+  );
+};
+
 const SideNav = ({ active, onJump }: { active: Section; onJump: (s: Section) => void }) => {
   const playSound = useNavSound();
-  const time = useSeattleTime();
-  const [copied, copyEmail] = useCopyEmail();
 
   const sectionLink = (s: Section, label: string) => (
     <button
@@ -281,51 +385,17 @@ const SideNav = ({ active, onJump }: { active: Section; onJump: (s: Section) => 
         </nav>
       </div>
 
-      {/* links out sit at the foot of the column, above the time */}
-      <div>
-        <nav aria-label="Elsewhere" className="mb-8">
-          <div>
-            <Step i={5}>
-              <Label>find me</Label>
-            </Step>
-            <div className="group/list flex flex-col">
-              {OUT_LINKS.map(([label, href], k) => (
-                <Step key={label} i={6 + k}>
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`${item} group/out text-muted-foreground hover:text-foreground`}
-                  >
-                    {label}
-                    <Arrow group="group-hover/out:opacity-100 group-hover/out:translate-x-0" />
-                  </a>
-                </Step>
-              ))}
-              <Step i={9}>
-                <button type="button" onClick={copyEmail} className={`${item} group/email text-muted-foreground hover:text-foreground`}>
-                  {copied ? "copied!" : "email"}
-                  <Copy
-                    size={11}
-                    aria-hidden="true"
-                    className="ml-1 opacity-0 -translate-x-0.5 transition-all duration-300 ease-out group-hover/email:opacity-100 group-hover/email:translate-x-0"
-                  />
-                </button>
-              </Step>
-            </div>
-          </div>
-        </nav>
-        <motion.div className="text-[12px] leading-5 text-[#a1a1a1]" {...fade(STEP_START + 10 * STEP_GAP)}>
-          <p className="tabular-nums">{time}, Seattle WA</p>
-        </motion.div>
-      </div>
+      {/* the ways to get in touch close the column, level with the foot of the work */}
+      <nav aria-label="Contact">
+        <ContactLinks stagger={STEP_START + 5 * STEP_GAP} />
+      </nav>
     </aside>
   );
 };
 
 // Phones: the same pieces stacked instead of in a column. The intro and
 // credits open the page, the index rides along at the top in one row (with
-// the same marker line), and the links out and the time close the page.
+// the same marker line), and the ways to get in touch close the page.
 export const MobileIntro = ({ active, onJump }: { active: Section; onJump: (s: Section) => void }) => {
   const playSound = useNavSound();
   const link = (s: Section, label: string) => (
@@ -381,24 +451,9 @@ export const MobileIntro = ({ active, onJump }: { active: Section; onJump: (s: S
 };
 
 export const MobileFoot = () => {
-  const time = useSeattleTime();
-  const [copied, copyEmail] = useCopyEmail();
   return (
     <footer className="md:hidden px-6 pt-6 pb-12 select-none">
-      <Label>find me</Label>
-      <div className="flex flex-wrap gap-x-5">
-        {OUT_LINKS.map(([label, href]) => (
-          <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex h-7 items-center text-sm text-muted-foreground">
-            {label}
-            <ArrowUpRight size={12} aria-hidden="true" className="ml-0.5 opacity-60" />
-          </a>
-        ))}
-        <button type="button" onClick={copyEmail} className="inline-flex h-7 items-center text-sm text-muted-foreground">
-          {copied ? "copied!" : "email"}
-          <Copy size={11} aria-hidden="true" className="ml-1 opacity-60" />
-        </button>
-      </div>
-      <p className="mt-6 text-[12px] leading-5 text-[#a1a1a1] tabular-nums">{time}, Seattle WA</p>
+      <ContactLinks />
     </footer>
   );
 };

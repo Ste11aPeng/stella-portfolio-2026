@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { DOODLE_PARTS, DOODLE_STROKES } from "@/data/doodle-strokes";
 import { motion, useAnimate, useInView, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import NameCard, { CARD_H, CARD_W } from "@/components/NameCard";
+import { useCopyEmail } from "@/components/SideNav";
 
 import polaroid from "@/assets/about/polaroid.png";
 import coffee from "@/assets/about/coffee.png";
@@ -157,10 +158,121 @@ const Label = ({
 const PROFILE_COL = "flex-1 px-6 py-10 flex flex-col gap-10";
 const PROFILE_BODY = "flex flex-col";
 
-const Entry = ({ title, detail, delay = 0 }: { title: string; detail: string; delay?: number }) => (
-  <FocusText as="div" delay={delay} className="flex flex-col gap-1.5">
-    <p className="text-[14px] leading-normal" style={{ color: INK_STRONG }}>
+// A small marker alphabet, one hand-drawn stroke list per letter, so a cheer
+// can be written out stroke by stroke, in order, the way a pen would (a font
+// can only be wiped on). Letters sit on a 20-unit cap height.
+const GLYPHS: Record<string, { w: number; strokes: string[] }> = {
+  G: { w: 14, strokes: ["M13 4 C 11 1, 6 0.5, 3 3 C 0 6, 0 14, 3 17.5 C 6 20.5, 11 20, 13 17 L 13 12 L 8.5 12"] },
+  O: { w: 13.5, strokes: ["M7 1 C 2 1, 0 6, 0.5 11 C 1 17, 4 20, 7.5 19.5 C 11.5 19, 13.5 14, 13 9 C 12.5 4, 10 1, 6 1.5"] },
+  D: { w: 13, strokes: ["M1 1 L 1 19.5", "M1 1 C 9 0, 13 5, 13 10.5 C 13 16, 9 20, 1 19.5"] },
+  A: { w: 13, strokes: ["M0.5 19.5 L 6.5 0.5 L 12.5 19.5", "M3 12.5 L 10 12.5"] },
+  W: { w: 16, strokes: ["M0 1 L 3.5 19.5 L 8 7 L 12.5 19.5 L 16 1"] },
+  S: { w: 12, strokes: ["M11.5 3.5 C 10 1, 6 0.5, 3.5 1.5 C 0.5 3, 0.5 7.5, 4 9.5 L 8 11 C 12 12.5, 12.5 17, 9.5 19 C 6.5 21, 2 20, 0.5 17"] },
+  B: { w: 13, strokes: ["M1 1 L 1 19.5", "M1 1 C 7 0.5, 11 2, 11 5.5 C 11 9, 7 10, 1 10", "M1 10 C 8 9.5, 12.5 11.5, 12.5 15 C 12.5 19, 8 20, 1 19.5"] },
+  L: { w: 11, strokes: ["M1 0.5 L 1 19.5 L 11 19.5"] },
+  U: { w: 13.5, strokes: ["M1 0.5 L 1 13 C 1 18, 4 20, 7 20 C 10 20, 12.5 18, 12.5 13 L 12.5 0.5"] },
+  E: { w: 12, strokes: ["M11 1 L 1 1 L 1 19.5 L 11.5 19.5", "M1 10 L 9 10"] },
+  "!": { w: 3.5, strokes: ["M2 0.5 L 1.6 13.5", "M1.5 18.8 L 1.6 19.3"] },
+};
+const GLYPH_GAP = 3.2;
+const SPACE = 6;
+// a little unevenness from letter to letter, as a hand would leave it
+const WOBBLE = [
+  { y: 0, r: -2 }, { y: -0.6, r: 1.5 }, { y: 0.5, r: -1 }, { y: -0.3, r: 2 }, { y: 0.6, r: -1.5 }, { y: -0.5, r: 1 },
+];
+const PEN_SPEED = 380; // units a second
+const PEN_LIFT = 0.04; // seconds between strokes
+
+// Writes `text` (from GLYPHS) in marker. On its parent's hover (group/school)
+// the strokes draw one after another; on the way out it fades and resets.
+const MarkerWord = ({ text, color, className = "", style }: { text: string; color: string; className?: string; style?: CSSProperties }) => {
+  const ref = useRef<SVGSVGElement>(null);
+  // lay the letters out in a row
+  const { letters, width } = useMemo(() => {
+    let x = 1.5;
+    const letters: { ch: string; x: number; i: number }[] = [];
+    [...text.toUpperCase()].forEach((ch, i) => {
+      if (ch === " ") {
+        x += SPACE;
+        return;
+      }
+      const g = GLYPHS[ch];
+      if (!g) return;
+      letters.push({ ch, x, i });
+      x += g.w + GLYPH_GAP;
+    });
+    return { letters, width: x - GLYPH_GAP + 1.5 };
+  }, [text]);
+  // once laid out, time each stroke by its own length, in writing order
+  useEffect(() => {
+    const paths = ref.current?.querySelectorAll<SVGPathElement>("path");
+    if (!paths) return;
+    let t = 0;
+    paths.forEach((p) => {
+      const dur = Math.max(p.getTotalLength() / PEN_SPEED, 0.05);
+      p.style.setProperty("--d", `${t.toFixed(3)}s`);
+      p.style.setProperty("--t", `${dur.toFixed(3)}s`);
+      t += dur + PEN_LIFT;
+    });
+  }, [letters]);
+  const H = 24; // the viewBox height: the 20-unit letters, with room for the wobble
+  const scale = 0.9; // px per unit
+  return (
+    <svg
+      ref={ref}
+      aria-hidden="true"
+      className={`marker-word ${className}`}
+      width={width * scale}
+      height={H * scale}
+      viewBox={`0 -2 ${width} ${H}`}
+      fill="none"
+      stroke={color}
+      strokeWidth={4.2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{ overflow: "visible", filter: "url(#marker)", ...style }}
+    >
+      {letters.map(({ ch, x, i }) => {
+        const w = WOBBLE[i % WOBBLE.length];
+        const g = GLYPHS[ch];
+        return (
+          <g key={i} transform={`translate(${x} ${w.y}) rotate(${w.r} ${g.w / 2} 10)`}>
+            {g.strokes.map((d, k) => (
+              <path key={k} d={d} pathLength={1} />
+            ))}
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+// `cheer`: a little easter egg, a cheer in the school's colour that writes
+// itself out in marker, stroke by stroke, over the end of the name while the
+// entry is hovered. (The ink's uneven edge is the #marker filter, defined once on the page.)
+const Entry = ({
+  title,
+  detail,
+  delay = 0,
+  cheer,
+}: {
+  title: string;
+  detail: string;
+  delay?: number;
+  cheer?: { text: string; color: string; tilt: number };
+}) => (
+  // hovering anywhere on the entry (the name or the degree line) writes the cheer
+  <FocusText as="div" delay={delay} className={`flex flex-col gap-1.5 ${cheer ? "group/school w-fit cursor-default" : ""}`}>
+    <p className={`text-[14px] leading-normal ${cheer ? "relative w-fit" : ""}`} style={{ color: INK_STRONG }}>
       {title}
+      {cheer && (
+        <MarkerWord
+          text={cheer.text}
+          color={cheer.color}
+          className="pointer-events-none absolute -right-4 bottom-[30%]"
+          style={{ rotate: `${cheer.tilt}deg` }}
+        />
+      )}
     </p>
     <p className="text-[14px] leading-[1.6]" style={{ color: INK_MUTED }}>
       {detail}
@@ -786,11 +898,45 @@ const NameCardSection = () => {
 // The about page's body. The homepage shows it in its right-hand panel at
 // /about (`inPanel`: no centring or side padding of its own, the panel
 // provides them).
+// The sign-off at the end of the intro: clicking "Reach out :D" copies the
+// email address, and "copied!" is scribbled over it in marker.
+const ReachOut = () => {
+  const [copied, copy] = useCopyEmail();
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      className="relative inline whitespace-nowrap text-left"
+      aria-label={copied ? "Email address copied" : "Reach out: copy Stella's email address"}
+    >
+      Reach out :D
+      {copied && (
+        <span
+          aria-hidden="true"
+          className="marker-write pointer-events-none absolute left-[62%] bottom-[70%] -rotate-[6deg] whitespace-nowrap"
+          style={{ fontFamily: "'Permanent Marker', cursive", fontSize: 16, lineHeight: 1, color: INK_STRONG, filter: "url(#marker)" }}
+        >
+          copied!
+        </span>
+      )}
+    </button>
+  );
+};
+
 export const AboutContent = ({ inPanel = false }: { inPanel?: boolean }) => {
   const wrap = inPanel ? "" : "max-w-[1120px] mx-auto px-6 md:px-8 xl:px-0";
   return (
     <div className="font-sans">
       <h1 className="sr-only">About Stella Peng — a collection of curiosities</h1>
+
+      {/* the marker ink for the school cheers: edges just a touch uneven, as a
+          felt tip leaves them */}
+      <svg width="0" height="0" className="absolute" aria-hidden="true">
+        <filter id="marker" x="-10%" y="-20%" width="120%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.4" />
+        </filter>
+      </svg>
 
       {/* Introduction spacer (in the panel, just enough to bring the top
           divider past the reveal's 40px in-view margin) */}
@@ -805,8 +951,8 @@ export const AboutContent = ({ inPanel = false }: { inPanel?: boolean }) => {
             {/* the intro is centred, top to bottom, on the entries beside it */}
             <div className={`${PROFILE_BODY} flex-1 justify-center`}>
               <FocusText delay={0.08} className="text-[14px] leading-[1.65]" style={{ color: INK_MUTED }}>
-                I'm Stella, a product designer in Seattle. Most recently at TikTok; before that, startups going
-                0→1. Want to build something, or just say hi? Reach out :D
+                Stella here. Product designer in Seattle, by way of TikTok and a few 0→1 startups. Building
+                something, or just want to swap playlists? <ReachOut />
               </FocusText>
             </div>
           </div>
@@ -815,8 +961,8 @@ export const AboutContent = ({ inPanel = false }: { inPanel?: boolean }) => {
           <div className={PROFILE_COL}>
             <Label delay={0.16}>Education</Label>
             <div className={`${PROFILE_BODY} gap-4`}>
-              <Entry delay={0.24} title="University of Washington" detail="M.S. in HCI + Design ✶ Summer 2027" />
-              <Entry delay={0.32} title="University of Michigan" detail="B.A. in Art & Design ✶ Winter 2025" />
+              <Entry delay={0.24} title="University of Washington" detail="M.S. in HCI + Design ✶ Summer 2027" cheer={{ text: "Go Dawgs!", color: "#4B2E83", tilt: 5 }} />
+              <Entry delay={0.32} title="University of Michigan" detail="B.A. in Art & Design ✶ Winter 2025" cheer={{ text: "Go Blue!", color: "#00274C", tilt: -3 }} />
             </div>
           </div>
           <Perforation vertical delay={0.2} className="hidden md:block self-stretch" weight={0.6} />

@@ -25,15 +25,15 @@ const Scribble = ({
     <svg width="46" height="32" viewBox="0 0 46 32" fill="none" stroke={INK} strokeWidth="1.6" strokeLinecap="round" className="shrink-0 mt-3" aria-hidden="true">
       <motion.path
         d={ARROWS[arrow].shaft}
-        initial={{ pathLength: 0 }}
-        {...play({ pathLength: 1 })}
-        transition={{ duration: 0.45, ease: "easeInOut", delay: delay + write }}
+        initial={{ pathLength: 0, opacity: 0 }}
+        {...play({ pathLength: 1, opacity: 1 })}
+        transition={{ duration: 0.45, ease: "easeInOut", delay: delay + write, opacity: { duration: 0.01, delay: delay + write } }}
       />
       <motion.path
         d={ARROWS[arrow].head}
-        initial={{ pathLength: 0 }}
-        {...play({ pathLength: 1 })}
-        transition={{ duration: 0.22, ease: "easeOut", delay: delay + write + 0.47 }}
+        initial={{ pathLength: 0, opacity: 0 }}
+        {...play({ pathLength: 1, opacity: 1 })}
+        transition={{ duration: 0.22, ease: "easeOut", delay: delay + write + 0.47, opacity: { duration: 0.01, delay: delay + write + 0.47 } }}
       />
     </svg>
   );
@@ -43,8 +43,8 @@ const Scribble = ({
       <motion.p
         className={`text-[22px] leading-[1.05] pb-1 ${arrow === "right" ? "text-right" : ""}`}
         style={{ color: INK, fontFamily: "'Caveat', cursive", fontWeight: 500, rotate: arrow === "right" ? -2 : 2 }}
-        initial={{ clipPath: "inset(-20% 100% -20% 0)" }}
-        {...play({ clipPath: "inset(-20% 0% -20% 0)" })}
+        initial={{ clipPath: "inset(-40% 100% -40% -10%)" }}
+        {...play({ clipPath: "inset(-40% -10% -40% -10%)", transitionEnd: { clipPath: "none" } })}
         transition={{ duration: write, ease: [0.45, 0.05, 0.55, 0.95], delay }}
       >
         {lines.map((l, i) => (

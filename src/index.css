@@ -121,6 +121,8 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    /* a hair heavier than regular (Manrope is variable, so any weight works) */
+    font-weight: 450;
   }
 
   /* pale yellow highlight, like the take-a-copy sticky note */
@@ -313,4 +315,54 @@
   .about-scroll::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* the little sparkles off the "copied!" tick in the contact tiles */
+@keyframes email-spark {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+  35% { opacity: 1; transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(1) rotate(30deg); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--sx) * 1.4), calc(-50% + var(--sy) * 1.4)) scale(0.4) rotate(70deg); }
+}
+.email-spark {
+  opacity: 0;
+  animation: email-spark 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .email-spark { display: none; }
+}
+
+/* the school cheers on the About page, written stroke by stroke in marker on
+   hover (each stroke waits --d, then draws over --t, set in MarkerWord); on
+   the way out the word just fades, then quietly resets */
+.marker-word {
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.marker-word path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 0s linear 180ms, opacity 0s linear 180ms;
+}
+.group\/school:hover .marker-word {
+  opacity: 0.8;
+  transition: opacity 0s;
+}
+.group\/school:hover .marker-word path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  /* hidden until its turn (a round cap would otherwise show as a dot) */
+  transition: stroke-dashoffset var(--t, 0.2s) cubic-bezier(0.4, 0, 0.6, 1) var(--d, 0s), opacity 0s linear var(--d, 0s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .group\/school:hover .marker-word path { transition: none; }
+}
+
+/* "Reach out :D" on the About page: a click scribbles "copied!" over it */
+@keyframes marker-write {
+  from { clip-path: inset(-40% 100% -40% -10%); }
+  to { clip-path: inset(-40% -10% -40% -10%); }
+}
+.marker-write {
+  animation: marker-write 600ms cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
 }

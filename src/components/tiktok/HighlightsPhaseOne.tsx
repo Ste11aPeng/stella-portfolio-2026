@@ -46,7 +46,7 @@ const OPTIONS: Option[] = [
 // and what it asked of the design
 
 const LIMITS = [
-  { from: "data", limit: "Reposts have no likes; stories do." },
+  { from: "data", limit: "Reposts carry no like signal, unlike stories." },
   { from: "product", limit: "PM wanted stories and reposts clearly apart." },
 ];
 

@@ -96,7 +96,8 @@ const Polaroids = () => (
               decoding="async"
               draggable={false}
               className={`absolute inset-0 w-full h-full transition-transform duration-300 ease-out ${p.still ? "" : "group-hover:-translate-y-6"}`}
-              style={{ filter: "drop-shadow(0 0 8px rgba(0, 0, 0, 0.1))" }}
+              // all in black and white (the couch photo included), with a soft shadow
+              style={{ filter: "grayscale(1) drop-shadow(0 0 8px rgba(0, 0, 0, 0.1))" }}
             />
 
             {/* the handwritten note, riding up with the photo; above every card */}
