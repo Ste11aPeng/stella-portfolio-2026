@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Copy } from "lucide-react";
+import { burstConfetti } from "@/lib/confetti";
 import { useNavSound } from "@/hooks/use-nav-sound";
 import { openResume } from "@/lib/resume-events";
 import { RESUME_PDF } from "@/data/resume";
@@ -253,11 +254,16 @@ export const ContactLinks = ({ className = "", stagger }: { className?: string; 
     <div className={`grid w-[172px] grid-cols-3 gap-1.5 ${className}`}>
       {/* copies the address; a copy mark slides in after the words on hover. On a
           click "email me" rolls up and away (like the social tiles) and a little
-          note rolls in: a tick that draws itself and "copied!", while sparkles pop off the corner */}
+          note rolls in: a tick that draws itself and "copied!", as confetti bursts out */}
       <motion.div {...enter(0)} className="relative col-span-3">
       <motion.button
         type="button"
-        onClick={copyEmail}
+        onClick={(e) => {
+          // a burst of confetti from the top of the button, then copy
+          const r = e.currentTarget.getBoundingClientRect();
+          burstConfetti(r.left + r.width / 2, r.top + 6);
+          copyEmail();
+        }}
         className={`${tile} group/email relative w-full flex h-10 items-center justify-center overflow-hidden text-sm`}
         aria-label={copied ? "Email address copied" : "Copy Stella's email address"}
       >
@@ -291,24 +297,6 @@ export const ContactLinks = ({ className = "", stagger }: { className?: string; 
           copied!
         </span>
       </motion.button>
-      {/* sparkles bursting off the button's top-right corner, outside the tile */}
-      {copied && (
-        <span className="pointer-events-none absolute right-1 top-1 text-foreground/60" aria-hidden="true">
-          {[
-            { x: -4, y: -14, d: 0.35, s: 9 },
-            { x: 9, y: -11, d: 0.42, s: 11 },
-            { x: 13, y: 2, d: 0.49, s: 8 },
-          ].map((p, k) => (
-            <span
-              key={k}
-              className="email-spark absolute left-0 top-0 leading-none"
-              style={{ "--sx": `${p.x}px`, "--sy": `${p.y}px`, fontSize: p.s, animationDelay: `${p.d}s` } as React.CSSProperties}
-            >
-              ✶
-            </span>
-          ))}
-        </span>
-      )}
       </motion.div>
       {SOCIAL.map(({ label, href, Mark }, k) => (
         <motion.a {...enter(k + 1)} key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={`${tile} group/social relative flex h-[38px] items-center justify-center overflow-hidden`}>

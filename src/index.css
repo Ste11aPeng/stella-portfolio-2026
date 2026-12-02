@@ -317,19 +317,6 @@
   }
 }
 
-/* the little sparkles off the "copied!" tick in the contact tiles */
-@keyframes email-spark {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
-  35% { opacity: 1; transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(1) rotate(30deg); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--sx) * 1.4), calc(-50% + var(--sy) * 1.4)) scale(0.4) rotate(70deg); }
-}
-.email-spark {
-  opacity: 0;
-  animation: email-spark 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .email-spark { display: none; }
-}
 
 /* the school cheers on the About page, written stroke by stroke in marker on
    hover (each stroke waits --d, then draws over --t, set in MarkerWord); on
