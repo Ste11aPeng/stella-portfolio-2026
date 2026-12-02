@@ -114,7 +114,7 @@ specific about what you are building and what you need.
 
 - Email: [stellanotfound@gmail.com](mailto:stellanotfound@gmail.com)
 - LinkedIn: [linkedin.com/in/stellapengrnr](https://www.linkedin.com/in/stellapengrnr/)
-- X: [@abtste11a](https://x.com/PengSte11a41091)
+- X: [@abtste11a](https://x.com/abtste11a)
 - Instagram: [@abtste11a](https://www.instagram.com/abtste11a/)
 
 ## What I'm open to

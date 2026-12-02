@@ -55,7 +55,7 @@ const Contact = () => {
                 </li>
                 <li>
                   <a
-                    href="https://x.com/PengSte11a41091"
+                    href="https://x.com/abtste11a"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-foreground transition-colors"
