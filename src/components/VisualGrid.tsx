@@ -51,6 +51,13 @@ const PIECES: Piece[] = [
     media: { kind: "video", src: "/videos/flower-subscription.mp4", poster: "/videos/posters/flower-subscription.jpg", eager: true },
   },
   {
+    title: "Wishlist",
+    when: "Winter 2026",
+    category: "Gift Lists",
+    aspect: 4 / 3,
+    media: { kind: "video", src: "/videos/wishlist.mp4", poster: "/videos/posters/wishlist.jpg", eager: true },
+  },
+  {
     title: "Laws of UX Accordion",
     when: "Spring 2026",
     category: "Interaction",
